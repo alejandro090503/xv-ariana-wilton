@@ -7,7 +7,6 @@
 <meta name="description" content="Invitaci&oacute;n digital a los Sweet Sixteen de Ariana Carrie Wilton Pacheco &middot; 27 de Diciembre de 2026 &middot; San Luis Potos&iacute;">
 <meta property="og:title" content="Sweet Sixteen de Ariana Carrie &middot; 27 Diciembre 2026">
 <meta property="og:description" content="Mis Sweet Sixteen &middot; San Luis Potos&iacute; &middot; 27 de Diciembre de 2026">
-<meta property="og:url" content="https://xv-ariana-wilton.vercel.app">
 <meta property="og:image" content="https://xv-ariana-wilton.vercel.app/og-image.jpg">
 <meta property="og:image:alt" content="Sweet Sixteen Ariana Carrie">
 <meta name="twitter:card" content="summary_large_image">
@@ -995,6 +994,24 @@ body{font-variant-numeric:lining-nums}
 
 @media (prefers-reduced-motion:reduce){.rsv-send{animation:none}.rsv-tbtn,.rsv-cnt-btn{transition:none}}
 
+/* ═══ Álbum estándar (QR con blur hasta el día del evento) ═══ */
+.album-std.bloqueado .album-qr img{filter:blur(7px);opacity:.75}
+.album-std.bloqueado .album-subir{pointer-events:none;opacity:.45!important}
+.album-std:not(.bloqueado) + .album-aviso{display:none}
+.album-aviso{max-width:330px;margin:18px auto 0;font-family:'Cormorant Garamond',serif;font-style:italic;font-weight:500;font-size:17px;line-height:1.6;color:rgba(253,248,240,.9)}
+.album-hint{max-width:330px;margin:10px auto 0;font-family:'Cormorant Garamond',serif;font-weight:600;font-size:15px;line-height:1.5;color:var(--gold-soft)}
+
+/* ═══ RSVP Celestial · nombres asignados ═══ */
+.rsv-asig{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.rsv-persona{padding:14px 12px 12px;border-radius:16px;background:#fffcee;border:1px solid rgba(194,164,106,.6);
+  box-shadow:inset 0 0 0 3px #fffcee,inset 0 0 0 4px rgba(239,192,188,.45);transition:border-color .25s,background-color .25s}
+.rsv-persona[data-choice="si"]{border-color:var(--dark);background:#f2f5ec;box-shadow:inset 0 0 0 3px #f2f5ec,inset 0 0 0 4px rgba(156,175,136,.5)}
+.rsv-persona[data-choice="no"]{border-color:#c98d88;background:#fdf3f1;box-shadow:inset 0 0 0 3px #fdf3f1,inset 0 0 0 4px rgba(214,155,150,.45)}
+.rsv-persona.rsv-falta{border-color:#a8455a;box-shadow:0 0 0 3px rgba(168,69,90,.15)}
+.rsv-persona-nombre{font-family:'Cormorant Garamond',serif;font-weight:700;font-size:22px;line-height:1.25;color:var(--dark);margin:0 0 10px;overflow-wrap:anywhere}
+.rsv-persona .rsv-tbtn{min-height:48px;font-size:15.5px}
+
+
 </style>
 </head>
 <body>
@@ -1615,20 +1632,30 @@ body{font-variant-numeric:lining-nums}
       </div>
       <div class="album-title"><span class="foil-dark">Fotos &amp; Recuerdos</span></div>
       <p class="album-text">
-        Despu&eacute;s del evento, sube tus fotos y videos<br>
-        al &aacute;lbum compartido. Ser&aacute; nuestro<br>
-        recuerdo colectivo de esta noche tan especial.
+        Ay&uacute;dame a guardar cada momento:<br>
+        sube aqu&iacute; las fotos que tomes<br>
+        durante esta noche tan especial.
       </p>
-      <!-- PENDIENTE: reemplazar ALBUM_LINK en el JS con el link real del álbum — el QR se actualiza automáticamente -->
-      <div class="album-qr" id="albumQrWrap">
-        <img id="albumQrImg"
-          src="https://api.qrserver.com/v1/create-qr-code/?data=https%3A%2F%2Fxv-ariana-wilton.vercel.app&size=172x172&color=33322b&bgcolor=ffffff&margin=6&qzone=1&ecc=M"
-          alt="QR &aacute;lbum compartido"
-          style="width:172px;height:172px;border-radius:10px;display:block;">
+      <!-- Álbum de Elysium: el QR abre /album → panel-invitados.vercel.app/subir/xv-ariana-wilton -->
+      <div class="album-std" id="albumStd" data-fecha="2026-12-27">
+        <div class="album-qr">
+          <img src="qr-album.png" alt="C&oacute;digo QR del &aacute;lbum de fotos" width="172" height="172"
+            style="width:172px;height:172px;border-radius:10px;display:block;">
+        </div>
+        <a class="btn album-subir" href="/album" style="background:linear-gradient(135deg,var(--gold),#8c6d3a);">
+          Subir mis fotos
+        </a>
       </div>
-      <a class="btn" id="albumBtn" href="#" style="background:linear-gradient(135deg,var(--gold),#8c6d3a);" onclick="return false;">
-        Ver &Aacute;lbum
-      </a>
+      <p class="album-aviso">El &aacute;lbum de fotos se habilita el d&iacute;a del evento. Regresa aqu&iacute; y sube todas tus fotos de la noche.</p>
+      <p class="album-hint">Puedes subirlas hasta 7 d&iacute;as despu&eacute;s del evento.</p>
+      <script>
+        /* Se desbloquea solo el día del evento (la base además rechaza fotos antes de tiempo) */
+        (function(){
+          var box = document.getElementById('albumStd'); if(!box) return;
+          var p = box.getAttribute('data-fecha').split('-');
+          if(new Date() < new Date(+p[0], +p[1]-1, +p[2], 0, 0, 0)) box.classList.add('bloqueado');
+        })();
+      </script>
     </div>
   </section>
 
@@ -1652,7 +1679,7 @@ body{font-variant-numeric:lining-nums}
     <div class="ink-bg oval flip" style="--ink-o:.7"><i style="background-image:url(ink/ink-oval.webp)"></i></div>
     <div class="eyebrow eyebrow-silver">Conf&iacute;rmame tu Asistencia</div>
     <h2 class="sec-title rv">R.S.V.P.</h2>
-<!-- ═══ 9 · RSVP "X pases" (contenido interno de <section id="srsvp">, después de tu eyebrow + título) ═══ -->
+<!-- ═══ 9 · RSVP Eterna · "nombres asignados" (contenido interno de <section id="srsvp">) ═══ -->
 <div class="rsv-card" id="rsvCard">
   <svg class="rsv-bow" viewBox="0 0 80 40" aria-hidden="true">
     <defs><linearGradient id="rsvBowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f6d6d2"/><stop offset="100%" stop-color="#e3a9a4"/></linearGradient></defs>
@@ -1665,7 +1692,7 @@ body{font-variant-numeric:lining-nums}
 
   <!-- "Esta invitación es para" + nombre (Cormorant, nunca script) -->
   <p class="rsv-para" id="rsvPara" style="display:none">
-    <span class="rsv-para-lbl">Esta invitación es para</span>
+    <span class="rsv-para-lbl">Esta invitaci&oacute;n es para</span>
     <span class="rsv-hi" id="rsvHi"></span>
   </p>
 
@@ -1675,37 +1702,11 @@ body{font-variant-numeric:lining-nums}
   <div id="rsvBandeja">
     <div class="rsv-boxes" id="rsvBoxes" style="display:none">
       <div class="rsv-box"><span class="rsv-box-lbl">Pases</span><span class="rsv-box-num" id="rsvPasesNum">1</span></div>
-      <div class="rsv-box" id="rsvBoxMen" style="display:none"><span class="rsv-box-lbl">Menores</span><span class="rsv-box-num" id="rsvMenNum">0</span></div>
     </div>
 
-    <div class="rsv-toggle">
-      <button class="rsv-tbtn" id="rsvYes" type="button">Asistiré</button>
-      <button class="rsv-tbtn" id="rsvNo" type="button">No podré asistir</button>
-    </div>
-
-    <!-- Contador de pases a ocupar -->
-    <div class="rsv-cnt-wrap" id="rsvCntWrap" style="display:none">
-      <p class="rsv-cnt-note" id="rsvCntNote"></p>
-      <div class="rsv-cnt" id="rsvCnt">
-        <button class="rsv-cnt-btn" id="rsvMenos" type="button" aria-label="Quitar un pase">−</button>
-        <span class="rsv-cnt-val" id="rsvCntVal" aria-live="polite">1</span>
-        <button class="rsv-cnt-btn" id="rsvMas" type="button" aria-label="Agregar un pase">+</button>
-      </div>
-      <p class="rsv-cnt-foot" id="rsvCntFoot"></p>
-    </div>
-
-    <!-- Contador de menores (solo si el panel asignó pases de menor) -->
-    <div class="rsv-cnt-wrap" id="rsvMenWrap" style="display:none">
-      <p class="rsv-cnt-note" id="rsvMenNote"></p>
-      <div class="rsv-cnt">
-        <button class="rsv-cnt-btn" id="rsvMenMenos" type="button" aria-label="Quitar un menor">−</button>
-        <span class="rsv-cnt-val" id="rsvMenVal" aria-live="polite">0</span>
-        <button class="rsv-cnt-btn" id="rsvMenMas" type="button" aria-label="Agregar un menor">+</button>
-      </div>
-      <p class="rsv-cnt-foot">Menores que asistirán</p>
-    </div>
-
-    <div class="rsv-fields" id="rsvFields" style="display:none"></div>
+    <p class="rsv-cnt-note" id="rsvAsigNota" style="display:none">Indica si asistir&aacute; cada persona de tu invitaci&oacute;n.</p>
+    <!-- Una tarjeta por persona asignada (el JS crea .rsv-persona) -->
+    <div class="rsv-asig" id="rsvAsig" style="display:none"></div>
 
     <button class="rsv-send" id="rsvSend" type="button"><span id="rsvSendTxt">Confirmar asistencia</span></button>
   </div>
@@ -1972,17 +1973,6 @@ function initScrollReveal(){
   }
 })();
 
-/* ALBUM — QR dinámico */
-(function(){
-  /* PENDIENTE: cuando el cliente proporcione el link del álbum, reemplazar esta URL */
-  var ALBUM_LINK='';
-  var qrImg=document.getElementById('albumQrImg');
-  var albumBtn=document.getElementById('albumBtn');
-  if(ALBUM_LINK&&qrImg){
-    qrImg.src='https://api.qrserver.com/v1/create-qr-code/?data='+encodeURIComponent(ALBUM_LINK)+'&size=172x172&color=33322b&bgcolor=ffffff&margin=6&qzone=1&ecc=M';
-  }
-  if(ALBUM_LINK&&albumBtn){albumBtn.href=ALBUM_LINK;albumBtn.removeAttribute('onclick');}
-})();
 
 
 /* ===== ARIANA: efectos globales ===== */
@@ -2536,57 +2526,43 @@ window.startPetals=function(){
   };
 })();
 
-/* ═══ 9 · RSVP — Panel de Invitados, versión "X pases" ═══
-   Contrato jennifer-y-marcel (no cambiar campos):
-     GET  /api/confirmar?nombre=<para>&url_boda=<URL>           → { ok, invitado }
-     POST /api/confirmar { nombre, url_boda, estado, pases_confirmados, nombres_confirmados }
-   Aditivo (iris-araceli): ?i=<token base64 "para|pases|menores"> (usarToken del panel), ?c=<id> (usarId),
-   menores con sufijo " (Menor)", bloqueo de ronda (invitado.bloqueado / 423), 410 invitacion_borrada. */
+/* ═══ 9 · RSVP — Panel de Invitados (Eterna), versión "nombres asignados" ═══
+   GET  https://panel-invitados.vercel.app/api/confirmar?nombre=<para>&url_boda=<URL> → { ok, invitado }
+   POST { nombre, url_boda, estado, pases_confirmados, nombres_confirmados }
+   - Una tarjeta por persona asignada (Asistirá / No asistirá). nombres_confirmados = los que dijeron sí;
+     confirmado si asiste al menos uno, declino si nadie.
+   - Link: ?i=<token base64url "nombre|pases|menores"> (usarToken del panel) o ?para=<nombre>.
+   - Bloqueo de ronda (invitado.bloqueado / 423) y 410 invitacion_borrada. */
 (function(){
   var API = 'https://panel-invitados.vercel.app/api/confirmar';
   var URL_BODA = 'https://xv-ariana-wilton.vercel.app';
-  var DEADLINE = new Date('2026-11-30T23:59:59-06:00');      /* San Luis Potosí; debe coincidir con el texto visible */
-  var ERR = 'err';
+  var DEADLINE = new Date('2026-11-30T23:59:59-06:00').getTime();   /* San Luis Potosí; debe coincidir con el texto visible */
 
   function $(id){ return document.getElementById(id); }
   var paraEl = $('rsvPara'), hiEl = $('rsvHi'), boxesEl = $('rsvBoxes'), pasesNumEl = $('rsvPasesNum');
-  var boxMenEl = $('rsvBoxMen'), menNumEl = $('rsvMenNum');
-  var yesBtn = $('rsvYes'), noBtn = $('rsvNo');
-  var cntWrap = $('rsvCntWrap'), cntBox = $('rsvCnt'), cntNote = $('rsvCntNote'), cntVal = $('rsvCntVal'), cntFoot = $('rsvCntFoot');
-  var menos = $('rsvMenos'), mas = $('rsvMas');
-  var menWrap = $('rsvMenWrap'), menNote = $('rsvMenNote'), menVal = $('rsvMenVal'), menMenos = $('rsvMenMenos'), menMas = $('rsvMenMas');
-  var fieldsEl = $('rsvFields'), sendBtn = $('rsvSend'), sendTxt = $('rsvSendTxt');
+  var notaEl = $('rsvAsigNota'), listEl = $('rsvAsig');
+  var sendBtn = $('rsvSend'), sendTxt = $('rsvSendTxt');
   var bandejaEl = $('rsvBandeja'), graciasEl = $('rsvGracias'), gTitle = $('rsvGTitle'), gSub = $('rsvGSub'), editBtn = $('rsvEdit');
   var fbEl = $('rsvFb');
-  if (!sendBtn || !yesBtn || !bandejaEl) return;
+  if (!sendBtn || !bandejaEl || !listEl) return;
 
   var T = {
-    tuNombre: 'Tu nombre completo',
-    invitado: 'Nombre completo del invitado ',
-    menor: 'Nombre completo del menor ',
     confirmar: 'Confirmar asistencia', actualizar: 'Actualizar respuesta', enviando: 'Enviando…', cerradas: 'Confirmaciones cerradas',
-    notaUno: 'Tienes 1 pase reservado para ti.',
-    notaVarios: function(n){ return 'Tienes ' + n + ' pases reservados. Aumenta el número de pases que vayas a ocupar.'; },
-    notaMen: function(n){ return 'Además tienes ' + (n === 1 ? '1 pase de menor' : n + ' pases de menores') + '. Indica cuántos niños asistirán.'; },
-    todos: 'Estás usando todos tus pases',
-    dePases: function(u, t){ return u + ' de ' + t + ' pases'; },
+    si: 'Asistirá', no: 'No asistirá',
     graciasSi: '¡Gracias por confirmar!',
     esperamos: function(n){ return 'Te espero con mucha ilusión, ' + n + '.'; },
     confirmados: function(n, l){ return 'Quedaron confirmados ' + n + ' lugares: ' + l + '.'; },
     graciasNo: 'Gracias por avisarme',
-    graciasNoSub: 'Lamento que no puedas acompañarme. Te voy a extrañar.',
-    elige: 'Por favor selecciona si asistirás o no.',
-    unNombre: 'Por favor escribe al menos un nombre.',
-    faltan: function(usa, esc, fal){
-      return 'Elegiste ' + usa + ' lugares pero escribiste ' + esc + ' nombre' + (esc === 1 ? '' : 's') + '. Escribe ' +
-        (fal === 1 ? 'el nombre que falta' : 'los ' + fal + ' nombres que faltan') + ' o baja el contador a los lugares que vas a utilizar.';
-    },
-    limite: 'La fecha límite para confirmar (30 de noviembre de 2026) ya pasó. Si necesitas un cambio, contacta a la familia.',
+    graciasNoSub: 'Lamento que no puedan acompañarme. Los voy a extrañar.',
+    faltan: function(n){ return 'Por favor responde por cada persona (' + n + ' pendiente' + (n === 1 ? '' : 's') + ').'; },
+    limite: 'La fecha límite para confirmar ya pasó. Si necesitas un cambio, contacta a la familia.',
     sinLink: 'Abre el enlace personalizado que te enviamos para poder confirmar.',
-    noEncontrada: 'No encontramos tu invitación. Pide a la familia que te reenvíe tu enlace.',
+    noDisponible: 'Esta invitación ya no está disponible. Contacta a la familia para que te envíe tu enlace.',
+    sinNombres: 'Tu invitación aún no tiene nombres asignados. Contacta a la familia.',
     yaCerradas: 'Las confirmaciones de esta invitación ya están cerradas. Si necesitas un cambio, contacta a la familia.',
-    noIdentifica: 'No pudimos identificar tu invitación. Abre el enlace personalizado que te enviamos; es el único que registra tu confirmación.',
     borrada: 'Esta invitación ya no está activa. Contacta a la familia para que te envíe un enlace nuevo.',
+    noCarga: 'No pudimos cargar tu invitación. Recarga la página.',
+    noIdentifica: 'No pudimos identificar tu invitación. Abre el enlace personalizado que te enviamos; es el único que registra tu confirmación.',
     errEnvio: 'Hubo un problema al enviar. Inténtalo de nuevo.',
     err: 'Sin conexión. Verifica tu internet e inténtalo de nuevo.'
   };
@@ -2598,136 +2574,75 @@ window.startPetals=function(){
       while (b64.length % 4) b64 += '=';
       var bin = atob(b64), bytes = new Uint8Array(bin.length);
       for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      var pr = new TextDecoder().decode(bytes).split('|');
-      return { para: (pr[0] || '').trim(), pases: parseInt(pr[1], 10) || 1, menores: parseInt(pr[2], 10) || 0 };
-    } catch(e){ return null; }
+      return (new TextDecoder().decode(bytes).split('|')[0] || '').trim();
+    } catch(e){ return ''; }
   }
   var qs = new URLSearchParams(location.search);
-  var invId = (qs.get('c') || '').trim();
-  var para = '', rawP = 1, rawM = 0;
   var tok = qs.get('i');
-  if (tok){ var dec = decodeInvite(tok); if (dec && dec.para){ para = dec.para; rawP = dec.pases; rawM = dec.menores; } }
-  if (!para){
-    para = (qs.get('para') || '').trim();
-    rawP = parseInt(qs.get('pases'), 10);
-    rawM = parseInt(qs.get('menores') || '0', 10);
-  }
-  var pasesAsig = (isNaN(rawP) || rawP < 1 || rawP > 20) ? 1 : rawP;
-  var menAsig = (isNaN(rawM) || rawM < 0 || rawM > 20) ? 0 : rawM;
-  var pasesUsar = 1, menUsar = 0;
-  var choice = null, savedNames = [], savedMen = [], bloqueado = false, resumen = null;
-  var frozen = new Date() > DEADLINE;
-  var tieneLink = !!(invId || para);
+  var para = (tok ? decodeInvite(tok) : '') || (qs.get('para') || '').trim();
 
-  function setFb(txt, isErr){ fbEl.textContent = txt || ''; fbEl.className = 'rsv-fb' + (isErr ? ' ' + ERR : ''); }
-  function cerrado(){ return frozen || bloqueado; }
+  var asignados = [], choices = {}, respondido = false;
+  var frozen = Date.now() > DEADLINE, anulada = false, bloqueado = false;
 
-  function pintaEncabezado(){
-    pasesNumEl.textContent = pasesAsig;
-    menNumEl.textContent = menAsig;
-    boxMenEl.style.display = menAsig > 0 ? '' : 'none';
-    if (tieneLink) boxesEl.style.display = '';
-    if (para){ hiEl.textContent = para; paraEl.style.display = ''; }
-  }
-
-  function guardaValores(){
-    Array.prototype.forEach.call(fieldsEl.querySelectorAll('.rsv-input:not(.rsv-input-men)'), function(inp, i){ savedNames[i] = inp.value; });
-    Array.prototype.forEach.call(fieldsEl.querySelectorAll('.rsv-input-men'), function(inp, i){ savedMen[i] = inp.value; });
-  }
-  function mkInput(cls, ph, val, store, idx){
-    var inp = document.createElement('input');
-    inp.type = 'text'; inp.className = cls; inp.placeholder = ph;
-    inp.setAttribute('aria-label', ph); inp.autocomplete = 'off'; inp.maxLength = 60;
-    inp.disabled = cerrado(); inp.value = val || '';
-    inp.addEventListener('input', function(){ store[idx] = this.value; this.classList.remove('rsv-input-falta'); });
-    return inp;
-  }
-  function renderFields(){
-    guardaValores();
-    fieldsEl.innerHTML = '';
-    for (var i = 0; i < pasesUsar; i++){
-      var ph = (pasesUsar === 1 && menUsar === 0) ? T.tuNombre : T.invitado + (i + 1);
-      fieldsEl.appendChild(mkInput('rsv-input', ph, savedNames[i], savedNames, i));
-    }
-    for (var j = 0; j < menUsar; j++){
-      fieldsEl.appendChild(mkInput('rsv-input rsv-input-men', T.menor + (j + 1), savedMen[j], savedMen, j));
-    }
-  }
-  function pintaContador(){
-    var c = cerrado();
-    cntVal.textContent = pasesUsar;
-    menos.disabled = c || pasesUsar <= 1;
-    mas.disabled = c || pasesUsar >= pasesAsig;
-    cntNote.textContent = pasesAsig === 1 ? T.notaUno : T.notaVarios(pasesAsig);
-    var multi = pasesAsig > 1;
-    cntBox.style.display = multi ? '' : 'none';
-    cntFoot.style.display = multi ? '' : 'none';
-    cntFoot.textContent = pasesUsar >= pasesAsig ? T.todos : T.dePases(pasesUsar, pasesAsig);
-    menWrap.style.display = (choice === 'yes' && menAsig > 0) ? '' : 'none';
-    menNote.textContent = T.notaMen(menAsig);
-    menVal.textContent = menUsar;
-    menMenos.disabled = c || menUsar <= 0;
-    menMas.disabled = c || menUsar >= menAsig;
-  }
-  function setPases(n){
-    n = Math.max(1, Math.min(pasesAsig, n));
-    if (n === pasesUsar) return;
-    pasesUsar = n; pintaContador(); renderFields(); setFb('');
-  }
-  function setMen(n){
-    n = Math.max(0, Math.min(menAsig, n));
-    if (n === menUsar) return;
-    menUsar = n; pintaContador(); renderFields(); setFb('');
-  }
-  menos.addEventListener('click', function(){ if (!cerrado()) setPases(pasesUsar - 1); });
-  mas.addEventListener('click', function(){ if (!cerrado()) setPases(pasesUsar + 1); });
-  menMenos.addEventListener('click', function(){ if (!cerrado()) setMen(menUsar - 1); });
-  menMas.addEventListener('click', function(){ if (!cerrado()) setMen(menUsar + 1); });
-
+  function setFb(txt, isErr){ fbEl.textContent = txt || ''; fbEl.className = 'rsv-fb' + (isErr ? ' err' : ''); }
+  /* Sin acentos ni mayúsculas para emparejar las respuestas guardadas */
+  function clave(x){ return String(x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+  function cerrado(){ return frozen || anulada || bloqueado; }
   function revela(el){
     if (window.gsap) gsap.fromTo(el, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: .45, ease: 'power2.out', clearProps: 'transform' });
   }
-  /* Nombres solo al decir "Sí" */
-  function selectRsvp(v){
-    var antes = choice;
-    choice = v;
-    yesBtn.classList.toggle('is-yes', v === 'yes');
-    noBtn.classList.toggle('is-no', v === 'no');
-    yesBtn.setAttribute('aria-pressed', v === 'yes' ? 'true' : 'false');
-    noBtn.setAttribute('aria-pressed', v === 'no' ? 'true' : 'false');
-    if (v === 'yes'){
-      cntWrap.style.display = '';
-      pintaContador(); renderFields();
-      fieldsEl.style.display = '';
-      if (antes !== 'yes'){ revela(cntWrap); revela(fieldsEl); if (menAsig > 0) revela(menWrap); }
-    } else {
-      guardaValores();
-      cntWrap.style.display = 'none'; menWrap.style.display = 'none';
-      fieldsEl.style.display = 'none'; fieldsEl.innerHTML = '';
-    }
+
+  /* ── Encabezado y tarjetas por persona ── */
+  function pintaEncabezado(){
+    if (para){ hiEl.textContent = para; paraEl.style.display = ''; }
+    pasesNumEl.textContent = asignados.length;
+    boxesEl.style.display = asignados.length ? '' : 'none';
   }
-  yesBtn.addEventListener('click', function(){ if (!cerrado()){ selectRsvp('yes'); setFb(''); } });
-  noBtn.addEventListener('click', function(){ if (!cerrado()){ selectRsvp('no'); setFb(''); } });
+  function render(){
+    listEl.innerHTML = '';
+    asignados.forEach(function(nm, idx){
+      var card = document.createElement('div');
+      card.className = 'rsv-persona';
+      if (choices[idx]) card.setAttribute('data-choice', choices[idx]);
+      var name = document.createElement('p');
+      name.className = 'rsv-persona-nombre';
+      name.textContent = nm;
+      var row = document.createElement('div');
+      row.className = 'rsv-toggle';
+      [['si', T.si, 'is-yes'], ['no', T.no, 'is-no']].forEach(function(op){
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'rsv-tbtn' + (choices[idx] === op[0] ? ' ' + op[2] : '');
+        b.textContent = op[1];
+        b.setAttribute('aria-pressed', choices[idx] === op[0] ? 'true' : 'false');
+        b.disabled = cerrado();
+        b.addEventListener('click', function(){
+          if (cerrado()) return;
+          choices[idx] = op[0]; setFb(''); render();
+        });
+        row.appendChild(b);
+      });
+      card.appendChild(name); card.appendChild(row);
+      listEl.appendChild(card);
+    });
+    var hay = asignados.length > 0;
+    listEl.style.display = hay ? '' : 'none';
+    notaEl.style.display = hay ? '' : 'none';
+  }
 
   /* ── Bandeja ↔ gracias ── */
-  function pintaGracias(){
-    if (!resumen) return;
-    if (resumen.estado === 'confirmado' && resumen.nombres.length){
+  function mostrarGracias(estado, nombres, animar){
+    if (estado === 'confirmado' && nombres.length){
       gTitle.textContent = T.graciasSi;
-      var limpios = resumen.nombres.map(function(x){ return String(x).replace(/\s*\(Menor\)$/, ' (menor)'); });
-      gSub.textContent = limpios.length === 1 ? T.esperamos(limpios[0].replace(/ \(menor\)$/, '')) : T.confirmados(limpios.length, limpios.join(', '));
+      gSub.textContent = nombres.length === 1 ? T.esperamos(nombres[0]) : T.confirmados(nombres.length, nombres.join(', '));
     } else {
       gTitle.textContent = T.graciasNo;
       gSub.textContent = T.graciasNoSub;
     }
-  }
-  function mostrarGracias(estado, nombres, animar){
-    resumen = { estado: estado, nombres: nombres || [] };
-    pintaGracias();
     bandejaEl.style.display = 'none';
     graciasEl.style.display = '';
-    editBtn.disabled = frozen;
-    editBtn.style.display = bloqueado ? 'none' : '';
+    editBtn.disabled = cerrado();
+    editBtn.style.display = (anulada || bloqueado) ? 'none' : '';
     if (animar) revela(graciasEl);
   }
   editBtn.addEventListener('click', function(){
@@ -2738,131 +2653,112 @@ window.startPetals=function(){
     setFb('');
   });
 
-  function cierraTodo(){
-    yesBtn.disabled = noBtn.disabled = sendBtn.disabled = true;
-    menos.disabled = mas.disabled = menMenos.disabled = menMas.disabled = true;
-    Array.prototype.forEach.call(fieldsEl.querySelectorAll('.rsv-input'), function(i){ i.disabled = true; });
-    sendTxt.textContent = T.cerradas;
+  function cierra(msg){
+    sendBtn.disabled = true;
+    Array.prototype.forEach.call(listEl.querySelectorAll('button'), function(b){ b.disabled = true; });
+    if (msg) setFb(msg, true);
   }
-  function cierraPorBloqueo(){ bloqueado = true; cierraTodo(); editBtn.style.display = 'none'; }
-
-  pintaEncabezado();
-
-  if (frozen){
-    cierraTodo();
-    editBtn.disabled = true;
-    setFb(T.limite, true);
+  function anular(msg){ anulada = true; editBtn.style.display = 'none'; cierra(msg); }
+  function cierraPorBloqueo(){ bloqueado = true; editBtn.style.display = 'none'; sendTxt.textContent = T.cerradas; cierra(T.yaCerradas); }
+  /* Abre o cierra según la fecha del panel (también reabre si la ampliaron) */
+  function applyFreeze(){
+    if (anulada || bloqueado) return;
+    if (frozen){
+      editBtn.disabled = true;
+      sendTxt.textContent = T.cerradas;
+      cierra(T.limite);
+      return;
+    }
+    if (asignados.length){
+      sendBtn.disabled = false; editBtn.disabled = false;
+      sendTxt.textContent = respondido ? T.actualizar : T.confirmar;
+      render();
+    }
   }
 
-  /* ── Precarga (GET previo, con guard: Sí/No deshabilitados hasta que responde) ── */
-  if (tieneLink){
-    yesBtn.disabled = noBtn.disabled = true;
-    var consulta = invId ? '?id=' + encodeURIComponent(invId) : '?nombre=' + encodeURIComponent(para);
-    fetch(API + consulta + '&url_boda=' + encodeURIComponent(URL_BODA))
+  /* ── Precarga ── */
+  sendBtn.disabled = true;
+  if (para){
+    fetch(API + '?nombre=' + encodeURIComponent(para) + '&url_boda=' + encodeURIComponent(URL_BODA))
       .then(function(r){ return r.json(); })
       .then(function(resp){
         var d = resp && resp.invitado;
-        if (!d){
-          /* Sin fila: la renombraron o la borraron → pedir link nuevo, nunca crear una fantasma */
-          sendBtn.disabled = true;
-          if (!frozen) setFb(T.noEncontrada, true);
-          return;
-        }
+        /* Sin fila: la renombraron o la borraron → pedir link nuevo, nunca crear una fantasma */
+        if (!d){ anular(T.noDisponible); return; }
         if (d.nombre) para = String(d.nombre);
-        if (typeof d.pases === 'number' && d.pases > 0 && d.pases <= 20) pasesAsig = d.pases;
-        if (typeof d.pases_menores === 'number' && d.pases_menores >= 0 && d.pases_menores <= 20) menAsig = d.pases_menores;
-        if (pasesUsar > pasesAsig) pasesUsar = pasesAsig;
-        if (menUsar > menAsig) menUsar = menAsig;
+        asignados = (Array.isArray(d.nombres_asignados) ? d.nombres_asignados : [])
+          .map(function(n){ return String(n || '').trim(); }).filter(Boolean);
         pintaEncabezado();
-        if (!frozen){ yesBtn.disabled = noBtn.disabled = false; }
-
-        if (d.estado === 'confirmado' || d.estado === 'declino'){
-          savedNames = []; savedMen = [];
-          (d.nombres_confirmados || []).forEach(function(nm){
-            nm = String(nm);
-            if (/\s*\(Menor\)$/.test(nm)) savedMen.push(nm.replace(/\s*\(Menor\)$/, ''));
-            else savedNames.push(nm);
-          });
-          pasesUsar = Math.min(pasesAsig, Math.max(1, savedNames.length));
-          menUsar = Math.min(menAsig, savedMen.length);
-          /* selectRsvp guarda lo que hay en pantalla: se vacían los campos antes para no pisar lo cargado */
-          fieldsEl.innerHTML = '';
-          selectRsvp(d.estado === 'confirmado' ? 'yes' : 'no');
-          sendTxt.textContent = frozen ? T.cerradas : T.actualizar;
+        if (!asignados.length){ anular(T.sinNombres); return; }
+        respondido = d.estado === 'confirmado' || d.estado === 'declino';
+        if (respondido){
+          var conf = (d.nombres_confirmados || []).map(clave);
+          asignados.forEach(function(nm, i){ choices[i] = d.estado === 'declino' ? 'no' : (conf.indexOf(clave(nm)) >= 0 ? 'si' : 'no'); });
+        }
+        render();
+        if (respondido){
           mostrarGracias(d.estado, d.nombres_confirmados || [], false);   /* arranca CERRADA */
         }
-        if (frozen){ cierraTodo(); editBtn.disabled = true; }
-        if (d.bloqueado){ cierraPorBloqueo(); setFb(T.yaCerradas, true); }
+        applyFreeze();
+        if (d.bloqueado) cierraPorBloqueo();
       })
       .catch(function(){
-        if (!frozen){ yesBtn.disabled = noBtn.disabled = false; }
+        setFb(T.noCarga, true);
+        applyFreeze();
       });
   } else {
-    sendBtn.disabled = true;
-    yesBtn.disabled = noBtn.disabled = true;
-    setFb(frozen ? T.limite : T.sinLink, true);
+    cierra(T.sinLink);
   }
 
   /* ── Enviar ── */
   sendBtn.addEventListener('click', function(){
-    if (cerrado() || !tieneLink) return;
-    if (!choice){ setFb(T.elige, true); return; }
-    var nombres = [];
-    if (choice === 'yes'){
-      var inputs = fieldsEl.querySelectorAll('.rsv-input');
-      for (var i = 0; i < inputs.length; i++){
-        var v = inputs[i].value.trim();
-        if (v) nombres.push(inputs[i].classList.contains('rsv-input-men') ? v + ' (Menor)' : v);
-      }
-      if (!nombres.length){ setFb(T.unNombre, true); if (inputs[0]) inputs[0].focus(); return; }
-      var usa = pasesUsar + menUsar;
-      if (nombres.length < usa){
-        var primero = null;
-        for (var k = 0; k < inputs.length; k++){
-          var vacio = !inputs[k].value.trim();
-          inputs[k].classList.toggle('rsv-input-falta', vacio);
-          if (vacio && !primero) primero = inputs[k];
-        }
-        setFb(T.faltan(usa, nombres.length, usa - nombres.length), true);
-        if (primero) primero.focus({ preventScroll: true });
-        fbEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-        return;
-      }
+    if (cerrado() || !para || !asignados.length) return;
+    var faltan = 0;
+    Array.prototype.forEach.call(listEl.children, function(card, i){
+      var f = !choices[i]; card.classList.toggle('rsv-falta', f); if (f) faltan++;
+    });
+    if (faltan){
+      setFb(T.faltan(faltan), true);
+      fbEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      return;
     }
-    var estado = choice === 'yes' ? 'confirmado' : 'declino';
+    var si = asignados.filter(function(_, i){ return choices[i] === 'si'; });
+    var estado = si.length ? 'confirmado' : 'declino';
     sendTxt.textContent = T.enviando;
     sendBtn.disabled = true;
     setFb('');
 
-    var payload = {
-      nombre: para,
-      url_boda: URL_BODA,
-      estado: estado,
-      pases_confirmados: estado === 'confirmado' ? nombres.length : 0,
-      nombres_confirmados: estado === 'confirmado' ? nombres : []
-    };
-    if (invId) payload.id = invId;
-
-    fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function(r){ return r.json().then(function(d){ return { ok: r.ok, status: r.status, d: d }; }, function(){ return { ok: r.ok, status: r.status, d: null }; }); })
+    fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        nombre: para,
+        url_boda: URL_BODA,
+        estado: estado,
+        pases_confirmados: si.length,
+        nombres_confirmados: si
+      })
+    })
+      .then(function(r){ return r.json().catch(function(){ return null; }).then(function(d){ return { ok: r.ok, status: r.status, d: d }; }); })
       .then(function(res){
         sendBtn.disabled = false;
         /* Solo se da por registrada si el panel la guardó de verdad */
-        if (res.ok && res.d && res.d.ok !== false){
+        if (res.ok && res.d && res.d.ok){
+          respondido = true;
           sendTxt.textContent = T.actualizar;
-          if (estado === 'confirmado'){ savedNames = nombres.filter(function(x){ return !/\(Menor\)$/.test(x); }); }
-          mostrarGracias(estado, nombres, true);
+          mostrarGracias(estado, si, true);
           if (estado === 'confirmado' && window.daisyBurst) window.daisyBurst({ count: 36 });
           return;
         }
-        sendTxt.textContent = T.confirmar;
+        sendTxt.textContent = respondido ? T.actualizar : T.confirmar;
         var err = res.d && res.d.error;
-        if (res.status === 423 || err === 'respuestas_cerradas'){ cierraPorBloqueo(); setFb(T.yaCerradas, true); return; }
-        setFb(err === 'no_match' ? T.noIdentifica : (res.status === 410 || err === 'invitacion_borrada') ? T.borrada : T.errEnvio, true);
+        if (res.status === 423 || err === 'respuestas_cerradas'){ cierraPorBloqueo(); return; }
+        if (res.status === 410 || err === 'invitacion_borrada'){ anular(T.borrada); return; }
+        setFb(err === 'no_match' ? T.noIdentifica : T.errEnvio, true);
       })
       .catch(function(){
         sendBtn.disabled = false;
-        sendTxt.textContent = T.confirmar;
+        sendTxt.textContent = respondido ? T.actualizar : T.confirmar;
         setFb(T.err, true);
       });
   });
